@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Locura</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #0b0b0c;
+      --superficie: #161618;
+      --borde: #2c2c30;
+      --texto: #e8e8ea;
+      --suave: #9a9aa2;
+      --error: #f2b8b5;
+      --ok: #a8d5ba;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: clamp(12px, 4vw, 48px);
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    video {
+      display: block;
+      max-width: 100%;
+      max-height: 85vh;
+      max-height: 85dvh;
+      background: #000;
+      border-radius: 12px;
+    }
+
+    .aviso-video {
+      max-width: 60ch;
+      text-align: center;
+      color: var(--error);
+    }
+
+    /* ---------- Comentario privado ---------- */
+
+    .comentario {
+      width: min(100%, 560px);
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comentario h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .comentario .nota {
+      margin-top: -10px;
+      color: var(--suave);
+      font-size: 0.9rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--texto);
+      outline-offset: 2px;
+    }
+
+    button {
+      align-self: flex-start;
+      font: inherit;
+      font-weight: 600;
+      color: var(--fondo);
+      background: var(--texto);
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    .estado {
+      min-height: 1.5em;
+      font-size: 0.9rem;
+    }
+
+    .estado.ok { color: var(--ok); }
+    .estado.error { color: var(--error); }
+
+    /* Campo trampa contra spam: invisible para las personas. */
+    .trampa {
+      position: absolute;
+      left: -9999px;
+    }
+  </style>
+</head>
+<body>
+  <video controls playsinline preload="metadata">
+    <source src="video.mp4" type="video/mp4">
+    Tu navegador no puede reproducir este video.
+  </video>
+
+  <p class="aviso-video" hidden>
+    No se pudo cargar el video. Revisa que el archivo <code>video.mp4</code>
+    esté en la misma carpeta que esta página.
+  </p>
+
+  <!-- Reemplaza TU_ID_DE_FORMSPREE por el código de tu formulario (ver README). -->
+  <form class="comentario" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST">
+    <h2>Deja un comentario privado</h2>
+    <p class="nota">No se publica: nadie más lo va a ver.</p>
+
+    <label>
+      Nombre (opcional)
+      <input type="text" name="nombre" autocomplete="name" maxlength="100">
+    </label>
+
+    <label>
+      Comentario
+      <textarea name="comentario" required maxlength="2000"></textarea>
+    </label>
+
+    <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_subject" value="Nuevo comentario en La Locura">
+
+    <button type="submit">Enviar</button>
+    <p class="estado" role="status" aria-live="polite"></p>
+  </form>
+
+  <script>
+    // Si el video no existe o no se puede leer, mostramos un aviso.
+    document.querySelector("source").addEventListener("error", () => {
+      document.querySelector(".aviso-video").hidden = false;
+    });
+
+    // Enviamos el comentario sin salir de la página.
+    const formulario = document.querySelector(".comentario");
+    const estado = formulario.querySelector(".estado");
+    const boton = formulario.querySelector("button");
+
+    function mostrar(texto, tipo) {
+      estado.textContent = texto;
+      estado.className = "estado " + tipo;
+    }
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+
+      if (formulario.action.includes("TU_ID_DE_FORMSPREE")) {
+        mostrar("El formulario todavía no está configurado.", "error");
+        return;
+      }
+
+      boton.disabled = true;
+      mostrar("Enviando…", "");
+
+      try {
+        const respuesta = await fetch(formulario.action, {
+          method: "POST",
+          body: new FormData(formulario),
+          headers: { Accept: "application/json" },
+        });
+        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+
+        formulario.reset();
+        mostrar("¡Gracias! Tu comentario se envió.", "ok");
+      } catch {
+        mostrar("No se pudo enviar. Intenta de nuevo en un momento.", "error");
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
