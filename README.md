@@ -3,18 +3,31 @@
 Página web estática con un solo video y un formulario de comentario privado.
 No usa base de datos, servidor propio ni YouTube.
 
-## Cómo usarla
-
-1. Copia tu video a esta carpeta con el nombre `video.mp4`, junto a `index.html`.
-2. Abre `index.html` en el navegador (doble clic) para verlo.
+## Archivos
 
 ```
 LA-LOCURA/
-├── index.html
-└── video.mp4
+├── index.html   la página
+├── video.mp4    el video (versión comprimida)
+└── fondo.jpg    foto de la estructura y los árboles
 ```
 
-Si el archivo falta o tiene otro nombre, la página muestra un aviso.
+Abre `index.html` en el navegador (doble clic) para verla.
+Si falta `video.mp4`, la página muestra un aviso.
+
+## Cómo se comporta
+
+- **Celular o tablet en vertical:** no se ve el video. Se ve `fondo.jpg` a pantalla
+  completa, encuadrada en la estructura y los árboles, con un cartel de
+  "Gira la pantalla para ver el video".
+- **Celular o tablet en horizontal:** el video ocupa toda la pantalla. Si lo giran a
+  vertical mientras suena, se pausa; al volver a horizontal sigue solo. En Android,
+  al poner pantalla completa queda fija en horizontal.
+- **Computadora:** el video centrado, sin cartel.
+- **Al terminar el video:** sale de pantalla completa y aparece el formulario
+  "¿Qué te pareció?" para dejar un comentario privado. Antes de eso el formulario
+  no se ve. Si después giran el celular a vertical para escribir, solo se ve el formulario.
+- Antes de darle play se ve `fondo.jpg` como portada, porque el video empieza en negro.
 
 ## Preparar el video
 
@@ -34,13 +47,12 @@ Un `-crf` más alto (por ejemplo 28) da un archivo más liviano con algo menos d
 
 En la etiqueta `<video>` de `index.html` puedes agregar:
 
-- `poster="portada.jpg"`: imagen que se ve antes de darle play.
 - `autoplay muted loop`: arranca solo, sin sonido y en bucle. Los navegadores solo
   permiten la reproducción automática si el video está silenciado.
 
 ## Comentarios privados
 
-Debajo del video hay un formulario donde los visitantes dejan un comentario (y su nombre,
+Al terminar el video aparece un formulario donde los visitantes dejan un comentario (y su nombre,
 si quieren). El comentario no se publica en la página: lo recibe el servicio
 [Formspree](https://formspree.io), que te lo manda por correo y lo guarda en su panel.
 
@@ -58,7 +70,7 @@ El formulario incluye un campo oculto que frena a los bots de spam.
 ## Publicarla en Vercel
 
 El video original no se sube: está excluido en `.gitignore` y `.vercelignore`,
-porque pasa el límite de 100 MB. La página solo necesita `index.html` y `video.mp4`.
+porque pasa el límite de 100 MB. La página necesita `index.html`, `video.mp4` y `fondo.jpg`.
 
 **Desde la terminal**, en esta carpeta:
 

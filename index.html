@@ -18,6 +18,8 @@
 
     * { box-sizing: border-box; margin: 0; }
 
+    [hidden] { display: none !important; }
+
     body {
       min-height: 100vh;
       min-height: 100dvh;
@@ -35,9 +37,10 @@
 
     video {
       display: block;
-      max-width: 100%;
-      max-height: 85vh;
-      max-height: 85dvh;
+      width: min(100%, calc(85vh * 16 / 9));
+      width: min(100%, calc(85dvh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      height: auto;
       background: #000;
       border-radius: 12px;
     }
@@ -48,7 +51,88 @@
       color: var(--error);
     }
 
-    /* ---------- Comentario privado ---------- */
+    /* ---------- Aviso para girar la pantalla (celular en vertical) ---------- */
+
+    /* Foto de fondo a pantalla completa, encuadrada en la estructura y los árboles. */
+    .girar {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 24px 24px max(48px, env(safe-area-inset-bottom));
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.75)),
+        url("fondo.jpg") 48% center / cover no-repeat,
+        var(--fondo);
+    }
+
+    /* El cartel va abajo, sobre el camino, para no tapar la estructura. */
+    .cartel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: min(100%, 300px);
+      padding: 24px 20px;
+      text-align: center;
+      color: #efe9dd;
+      background: rgba(11, 11, 12, 0.55);
+      border: 1px solid rgba(239, 233, 221, 0.25);
+      border-radius: 14px;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .cartel strong {
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .cartel span {
+      margin-top: -8px;
+      font-size: 0.9rem;
+      color: rgba(239, 233, 221, 0.75);
+    }
+
+    .cartel svg {
+      width: 48px;
+      height: 48px;
+      animation: girar 2.4s ease-in-out infinite;
+    }
+
+    @keyframes girar {
+      0%, 20%   { transform: rotate(0deg); }
+      50%, 80%  { transform: rotate(-90deg); }
+      100%      { transform: rotate(0deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cartel svg { animation: none; transform: rotate(-90deg); }
+    }
+
+    .pedir-giro video { display: none; }
+    .pedir-giro .girar { display: flex; }
+    /* Si ya vio el video y gira a vertical para escribir, solo se ve el comentario. */
+    .pedir-giro.terminado .girar { display: none; }
+
+    /* Celular en horizontal: el video ocupa toda la pantalla. */
+    @media (orientation: landscape) and (pointer: coarse) {
+      body { padding: 0; }
+
+      video {
+        width: min(100%, calc(100vh * 16 / 9));
+        width: min(100%, calc(100dvh * 16 / 9));
+        border-radius: 0;
+      }
+
+      .comentario { padding: 0 16px 24px; }
+    }
+
+    /* ---------- Comentario privado (aparece al terminar el video) ---------- */
 
     .comentario {
       width: min(100%, 560px);
@@ -59,7 +143,7 @@
     }
 
     .comentario h2 {
-      font-size: 1.125rem;
+      font-size: 1.25rem;
       font-weight: 600;
     }
 
@@ -131,7 +215,19 @@
   </style>
 </head>
 <body>
-  <video controls playsinline preload="metadata">
+  <div class="girar">
+    <div class="cartel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="7" y="2" width="10" height="20" rx="2" />
+        <path d="M11 18h2" />
+      </svg>
+      <strong>Gira la pantalla</strong>
+      <span>para ver el video</span>
+    </div>
+  </div>
+
+  <video controls playsinline preload="metadata" poster="fondo.jpg">
     <source src="video.mp4" type="video/mp4">
     Tu navegador no puede reproducir este video.
   </video>
@@ -142,9 +238,9 @@
   </p>
 
   <!-- Reemplaza TU_ID_DE_FORMSPREE por el código de tu formulario (ver README). -->
-  <form class="comentario" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST">
-    <h2>Deja un comentario privado</h2>
-    <p class="nota">No se publica: nadie más lo va a ver.</p>
+  <form class="comentario" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST" hidden>
+    <h2>¿Qué te pareció?</h2>
+    <p class="nota">Deja un comentario privado: nadie más lo va a ver.</p>
 
     <label>
       Nombre (opcional)
@@ -164,13 +260,90 @@
   </form>
 
   <script>
-    // Si el video no existe o no se puede leer, mostramos un aviso.
+    const video = document.querySelector("video");
+    const formulario = document.querySelector(".comentario");
+
+    // ---------- Video que no carga ----------
+
     document.querySelector("source").addEventListener("error", () => {
       document.querySelector(".aviso-video").hidden = false;
     });
 
-    // Enviamos el comentario sin salir de la página.
-    const formulario = document.querySelector(".comentario");
+    // ---------- Pedir girar la pantalla ----------
+    // En celulares y tablets en vertical se oculta el video y se muestra el aviso.
+    // Si el video estaba sonando y giran a vertical, se pausa; al volver a
+    // horizontal sigue solo.
+
+    const vertical = matchMedia("(orientation: portrait) and (pointer: coarse)");
+    let pantallaCompletaIOS = false;
+    let pausadoPorGiro = false;
+
+    function enPantallaCompleta() {
+      return pantallaCompletaIOS ||
+        Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function actualizarOrientacion() {
+      const pedirGiro = vertical.matches && !enPantallaCompleta();
+      document.body.classList.toggle("pedir-giro", pedirGiro);
+
+      if (pedirGiro && !video.paused) {
+        video.pause();
+        pausadoPorGiro = true;
+      } else if (!pedirGiro && pausadoPorGiro) {
+        pausadoPorGiro = false;
+        video.play().catch(() => {});
+      }
+    }
+
+    function alCambiarPantallaCompleta() {
+      // En Android, al poner pantalla completa se fija la pantalla en horizontal.
+      try {
+        if (document.fullscreenElement) {
+          screen.orientation.lock("landscape").catch(() => {});
+        } else {
+          screen.orientation.unlock();
+        }
+      } catch {}
+      actualizarOrientacion();
+    }
+
+    vertical.addEventListener("change", actualizarOrientacion);
+    document.addEventListener("fullscreenchange", alCambiarPantallaCompleta);
+    document.addEventListener("webkitfullscreenchange", alCambiarPantallaCompleta);
+    video.addEventListener("webkitbeginfullscreen", () => {
+      pantallaCompletaIOS = true;
+      actualizarOrientacion();
+    });
+    video.addEventListener("webkitendfullscreen", () => {
+      pantallaCompletaIOS = false;
+      actualizarOrientacion();
+    });
+    actualizarOrientacion();
+
+    // ---------- Al terminar el video: pedir el comentario ----------
+
+    video.addEventListener("ended", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitFullscreenElement) {
+        document.webkitExitFullscreen();
+      }
+      if (video.webkitDisplayingFullscreen) {
+        video.webkitExitFullscreen();
+      }
+
+      document.body.classList.add("terminado");
+      formulario.hidden = false;
+
+      // Esperamos a que se cierre la pantalla completa antes de bajar al formulario.
+      setTimeout(() => {
+        formulario.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 400);
+    });
+
+    // ---------- Enviar el comentario sin salir de la página ----------
+
     const estado = formulario.querySelector(".estado");
     const boton = formulario.querySelector("button");
 
