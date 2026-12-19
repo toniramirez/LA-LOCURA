@@ -26,9 +26,10 @@ Si falta `video.mp4`, la página muestra un aviso.
   vertical mientras suena, se pausa; al volver a horizontal sigue solo. En Android,
   al poner pantalla completa queda fija en horizontal.
 - **Computadora:** el video centrado, sin cartel.
-- **Al terminar el video:** sale de pantalla completa y aparece el formulario
-  "¿Qué te pareció?" para dejar un comentario privado. Antes de eso el formulario
-  no se ve. Si después giran el celular a vertical para escribir, solo se ve el formulario.
+- **Al terminar el video:** sale de pantalla completa y aparece un cartel final sobre
+  `fondo.jpg`: arriba "MT ¿Renovamos el recuerdo?" y "Voy del 23 al 27", y abajo un recuadro
+  para contestar con un comentario privado. Antes de eso el cartel no se ve. El recuadro
+  tiene un enlace "Ver el video de nuevo".
 - Antes de darle play se ve `fondo.jpg` como portada, porque el video empieza en negro.
 
 ## Preparar el video
@@ -54,14 +55,14 @@ En la etiqueta `<video>` de `index.html` puedes agregar:
 
 ## Comentarios privados
 
-Al terminar el video aparece un formulario donde los visitantes dejan un comentario (y su nombre,
+En el cartel final hay un formulario donde los visitantes contestan con un comentario (y su nombre,
 si quieren). El comentario no se publica en la página: lo recibe el servicio
 [Formspree](https://formspree.io), que te lo manda por correo y lo guarda en su panel.
 
 El formulario está conectado a `https://formspree.io/f/mwlbnavz` (atributo `action`
 del `<form>` en `index.html`). Para leer los comentarios:
 
-- **Correo:** llegan con el asunto "Nuevo comentario en La Locura".
+- **Correo:** llegan con el asunto "Respuesta a ¿Renovamos el recuerdo? (La Locura)".
 - **Panel:** entra a formspree.io, abre el formulario y mira la pestaña *Submissions*.
 
 Si el envío falla, la página muestra "No se pudo enviar" y el motivo que da Formspree

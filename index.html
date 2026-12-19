@@ -135,8 +135,6 @@
 
     .pedir-giro video { display: none; }
     .pedir-giro .girar { display: flex; }
-    /* Si ya vio el video y gira a vertical para escribir, solo se ve el comentario. */
-    .pedir-giro.terminado .girar { display: none; }
 
     /* Celular en horizontal: el video ocupa toda la pantalla. */
     @media (orientation: landscape) and (pointer: coarse) {
@@ -147,29 +145,126 @@
         width: min(100%, calc(100dvh * 16 / 9));
         border-radius: 0;
       }
-
-      .comentario { padding: 0 16px 24px; }
     }
 
-    /* ---------- Comentario privado (aparece al terminar el video) ---------- */
+    /* ---------- Cartel final (aparece al terminar el video) ---------- */
 
-    .comentario {
-      width: min(100%, 560px);
-      margin-top: 32px;
+    .final {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow-y: auto;
+      color: #efe9dd;
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.7)),
+        url("fondo.jpg") 48% center / cover no-repeat,
+        var(--fondo);
+    }
+
+    .en-final { overflow: hidden; }
+    .en-final .final { display: block; }
+
+    /* Vertical: la pregunta arriba y la respuesta abajo. */
+    .final-contenido {
+      min-height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: max(48px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
     }
 
-    .comentario h2 {
-      font-size: 1.25rem;
+    .pregunta {
+      text-align: center;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .pregunta h2 {
+      max-width: 11ch;
+      margin-inline: auto;
+      font-size: clamp(2rem, min(11vw, 12vh), 4.5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+
+    .pregunta p {
+      margin-top: 16px;
+      font-size: 0.95rem;
       font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(239, 233, 221, 0.85);
     }
 
-    .comentario .nota {
-      margin-top: -10px;
-      color: var(--suave);
+    .respuesta {
+      width: min(100%, 420px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      background: rgba(11, 11, 12, 0.6);
+      border: 1px solid rgba(239, 233, 221, 0.25);
+      border-radius: 14px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .respuesta h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .respuesta .nota {
+      margin-top: -8px;
+      font-size: 0.85rem;
+      color: rgba(239, 233, 221, 0.7);
+    }
+
+    .acciones {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .respuesta button[type="submit"] {
+      color: var(--fondo);
+      background: #efe9dd;
+    }
+
+    .respuesta .ver-de-nuevo {
+      padding: 10px 0;
       font-size: 0.9rem;
+      font-weight: 400;
+      color: rgba(239, 233, 221, 0.75);
+      background: transparent;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Horizontal (celular acostado o computadora):
+       la pregunta arriba a la izquierda y la respuesta abajo a la derecha. */
+    @media (orientation: landscape) {
+      .final-contenido {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 40px clamp(24px, 5vw, 80px);
+      }
+
+      .pregunta { text-align: left; }
+      .pregunta h2 { margin-inline: 0; }
+      .respuesta { align-self: flex-end; }
+    }
+
+    /* Pantallas bajas (celular acostado): todo más compacto para que entre. */
+    @media (max-height: 500px) {
+      .final-contenido { padding-top: 20px; padding-bottom: 20px; }
+      .respuesta { padding: 14px; gap: 8px; }
+      .respuesta textarea { min-height: 64px; }
+      .respuesta input { padding: 8px 12px; }
     }
 
     label {
@@ -190,7 +285,7 @@
     }
 
     textarea {
-      min-height: 120px;
+      min-height: 96px;
       resize: vertical;
     }
 
@@ -258,31 +353,44 @@
     esté en la misma carpeta que esta página.
   </p>
 
-  <!-- Los comentarios llegan a Formspree, que los manda por correo (ver README). -->
-  <form class="comentario" action="https://formspree.io/f/mwlbnavz" method="POST" hidden>
-    <h2>¿Qué te pareció?</h2>
-    <p class="nota">Deja un comentario privado: nadie más lo va a ver.</p>
+  <!-- Cartel final: aparece cuando termina el video. -->
+  <section class="final" aria-labelledby="pregunta-titulo">
+    <div class="final-contenido">
+      <div class="pregunta">
+        <h2 id="pregunta-titulo">MT ¿Renovamos el recuerdo?</h2>
+        <p>Voy del 23 al 27</p>
+      </div>
 
-    <label>
-      Nombre (opcional)
-      <input type="text" name="nombre" autocomplete="name" maxlength="100">
-    </label>
+      <!-- Las respuestas llegan a Formspree, que las manda por correo (ver README). -->
+      <form class="respuesta" action="https://formspree.io/f/mwlbnavz" method="POST">
+        <h3>Contesta con un comentario</h3>
+        <p class="nota">Solo lo voy a leer yo.</p>
 
-    <label>
-      Comentario
-      <textarea name="comentario" required maxlength="2000"></textarea>
-    </label>
+        <label>
+          Tu nombre (opcional)
+          <input type="text" name="nombre" autocomplete="name" maxlength="100">
+        </label>
 
-    <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <input type="hidden" name="_subject" value="Nuevo comentario en La Locura">
+        <label>
+          Comentario
+          <textarea name="comentario" required maxlength="2000"></textarea>
+        </label>
 
-    <button type="submit">Enviar</button>
-    <p class="estado" role="status" aria-live="polite"></p>
-  </form>
+        <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="_subject" value="Respuesta a ¿Renovamos el recuerdo? (La Locura)">
+
+        <div class="acciones">
+          <button type="submit">Enviar</button>
+          <button type="button" class="ver-de-nuevo">Ver el video de nuevo</button>
+        </div>
+        <p class="estado" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
 
   <script>
     const video = document.querySelector("video");
-    const formulario = document.querySelector(".comentario");
+    const formulario = document.querySelector(".respuesta");
 
     // ---------- Video que no carga ----------
 
@@ -355,7 +463,7 @@
     });
     actualizarOrientacion();
 
-    // ---------- Al terminar el video: pedir el comentario ----------
+    // ---------- Al terminar el video: cartel final ----------
 
     video.addEventListener("ended", () => {
       if (document.fullscreenElement) {
@@ -367,19 +475,23 @@
         video.webkitExitFullscreen();
       }
 
-      document.body.classList.add("terminado");
-      formulario.hidden = false;
+      document.body.classList.add("en-final");
+      document.querySelector(".final").scrollTop = 0;
+    });
 
-      // Esperamos a que se cierre la pantalla completa antes de bajar al formulario.
-      setTimeout(() => {
-        formulario.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 400);
+    document.querySelector(".ver-de-nuevo").addEventListener("click", () => {
+      document.body.classList.remove("en-final");
+      video.currentTime = 0;
+      // En vertical vuelve a aparecer el cartel de girar; si no, arranca el video.
+      if (!document.body.classList.contains("pedir-giro")) {
+        video.play().catch(() => {});
+      }
     });
 
     // ---------- Enviar el comentario sin salir de la página ----------
 
     const estado = formulario.querySelector(".estado");
-    const boton = formulario.querySelector("button");
+    const boton = formulario.querySelector('button[type="submit"]');
 
     function mostrar(texto, tipo) {
       estado.textContent = texto;
@@ -404,7 +516,7 @@
         }
 
         formulario.reset();
-        mostrar("¡Gracias! Tu comentario se envió.", "ok");
+        mostrar("¡Listo! Tu respuesta me llegó.", "ok");
       } catch (error) {
         console.error(error);
         mostrar("No se pudo enviar. Intenta de nuevo en un momento.", "error");
