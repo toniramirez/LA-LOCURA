@@ -237,8 +237,8 @@
     esté en la misma carpeta que esta página.
   </p>
 
-  <!-- Reemplaza TU_ID_DE_FORMSPREE por el código de tu formulario (ver README). -->
-  <form class="comentario" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST" hidden>
+  <!-- Los comentarios llegan a Formspree, que los manda por correo (ver README). -->
+  <form class="comentario" action="https://formspree.io/f/mwlbnavz" method="POST" hidden>
     <h2>¿Qué te pareció?</h2>
     <p class="nota">Deja un comentario privado: nadie más lo va a ver.</p>
 
@@ -355,11 +355,6 @@
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
 
-      if (formulario.action.includes("TU_ID_DE_FORMSPREE")) {
-        mostrar("El formulario todavía no está configurado.", "error");
-        return;
-      }
-
       boton.disabled = true;
       mostrar("Enviando…", "");
 
@@ -369,11 +364,15 @@
           body: new FormData(formulario),
           headers: { Accept: "application/json" },
         });
-        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+        if (!respuesta.ok) {
+          const detalle = await respuesta.json().catch(() => ({}));
+          throw new Error("Formspree " + respuesta.status + ": " + JSON.stringify(detalle));
+        }
 
         formulario.reset();
         mostrar("¡Gracias! Tu comentario se envió.", "ok");
-      } catch {
+      } catch (error) {
+        console.error(error);
         mostrar("No se pudo enviar. Intenta de nuevo en un momento.", "error");
       } finally {
         boton.disabled = false;

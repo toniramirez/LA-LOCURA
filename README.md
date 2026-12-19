@@ -56,13 +56,14 @@ Al terminar el video aparece un formulario donde los visitantes dejan un comenta
 si quieren). El comentario no se publica en la página: lo recibe el servicio
 [Formspree](https://formspree.io), que te lo manda por correo y lo guarda en su panel.
 
-Para activarlo, una sola vez:
+El formulario está conectado a `https://formspree.io/f/mwlbnavz` (atributo `action`
+del `<form>` en `index.html`). Para leer los comentarios:
 
-1. Crea una cuenta gratis en formspree.io con el correo donde quieres recibir los comentarios.
-2. Crea un formulario nuevo. Te da una dirección como `https://formspree.io/f/abcd1234`.
-3. En `index.html`, busca `TU_ID_DE_FORMSPREE` y cámbialo por tu código (en el ejemplo, `abcd1234`).
+- **Correo:** llegan con el asunto "Nuevo comentario en La Locura".
+- **Panel:** entra a formspree.io, abre el formulario y mira la pestaña *Submissions*.
 
-Mientras no lo cambies, el botón Enviar muestra "El formulario todavía no está configurado".
+Si el envío falla, la página muestra "No se pudo enviar" y el motivo que da Formspree
+queda en la consola del navegador.
 
 El plan gratis tiene un límite de mensajes al mes (50 al momento de escribir esto).
 El formulario incluye un campo oculto que frena a los bots de spam.
