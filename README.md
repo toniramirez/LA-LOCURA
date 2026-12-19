@@ -19,7 +19,9 @@ Si falta `video.mp4`, la página muestra un aviso.
 
 - **Celular o tablet en vertical:** no se ve el video. Se ve `fondo.jpg` a pantalla
   completa, encuadrada en la estructura y los árboles, con un cartel de
-  "Gira la pantalla para ver el video".
+  "Gira la pantalla para ver el video". Si el celular tiene el bloqueo de rotación
+  activado, la página no puede girarlo: para eso el cartel lo explica y tiene un
+  botón "Verlo en vertical" que muestra y reproduce el video igual.
 - **Celular o tablet en horizontal:** el video ocupa toda la pantalla. Si lo giran a
   vertical mientras suena, se pausa; al volver a horizontal sigue solo. En Android,
   al poner pantalla completa queda fija en horizontal.

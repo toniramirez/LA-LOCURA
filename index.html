@@ -98,6 +98,25 @@
       color: rgba(239, 233, 221, 0.75);
     }
 
+    .cartel .sin-giro {
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(239, 233, 221, 0.2);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: rgba(239, 233, 221, 0.7);
+    }
+
+    .cartel .ver-vertical {
+      align-self: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      color: #efe9dd;
+      background: transparent;
+      border: 1px solid rgba(239, 233, 221, 0.45);
+    }
+
     .cartel svg {
       width: 48px;
       height: 48px;
@@ -224,6 +243,8 @@
       </svg>
       <strong>Gira la pantalla</strong>
       <span>para ver el video</span>
+      <p class="sin-giro">¿Tu pantalla no gira? Revisa que no esté activado el bloqueo de rotación.</p>
+      <button type="button" class="ver-vertical">Verlo en vertical</button>
     </div>
   </div>
 
@@ -277,6 +298,9 @@
     const vertical = matchMedia("(orientation: portrait) and (pointer: coarse)");
     let pantallaCompletaIOS = false;
     let pausadoPorGiro = false;
+    // Si el celular tiene el bloqueo de rotación, la página no puede girarlo:
+    // el botón "Verlo en vertical" deja ver el video igual.
+    let permitirVertical = false;
 
     function enPantallaCompleta() {
       return pantallaCompletaIOS ||
@@ -284,7 +308,7 @@
     }
 
     function actualizarOrientacion() {
-      const pedirGiro = vertical.matches && !enPantallaCompleta();
+      const pedirGiro = vertical.matches && !permitirVertical && !enPantallaCompleta();
       document.body.classList.toggle("pedir-giro", pedirGiro);
 
       if (pedirGiro && !video.paused) {
@@ -308,7 +332,17 @@
       actualizarOrientacion();
     }
 
+    document.querySelector(".ver-vertical").addEventListener("click", () => {
+      permitirVertical = true;
+      actualizarOrientacion();
+      video.play().catch(() => {});
+    });
+
     vertical.addEventListener("change", actualizarOrientacion);
+    // Por si Safari no avisa el cambio de orientación, también revisamos al
+    // cambiar el tamaño de la ventana.
+    window.addEventListener("resize", actualizarOrientacion);
+    window.addEventListener("orientationchange", actualizarOrientacion);
     document.addEventListener("fullscreenchange", alCambiarPantallaCompleta);
     document.addEventListener("webkitfullscreenchange", alCambiarPantallaCompleta);
     video.addEventListener("webkitbeginfullscreen", () => {
