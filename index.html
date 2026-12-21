@@ -157,7 +157,7 @@
       overflow-y: auto;
       color: #efe9dd;
       background:
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.7)),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.7)),
         url("fondo.jpg") 48% center / cover no-repeat,
         var(--fondo);
     }
@@ -165,7 +165,7 @@
     .en-final { overflow: hidden; }
     .en-final .final { display: block; }
 
-    /* Vertical: la pregunta arriba y la respuesta abajo. */
+    /* Vertical: el mensaje arriba y la respuesta abajo. */
     .final-contenido {
       min-height: 100%;
       display: flex;
@@ -176,27 +176,33 @@
       padding: max(48px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
     }
 
-    .pregunta {
+    .mensaje {
+      max-width: 30rem;
       text-align: center;
-      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
     }
 
-    .pregunta h2 {
-      max-width: 11ch;
-      margin-inline: auto;
-      font-size: clamp(2rem, min(11vw, 12vh), 4.5rem);
-      font-weight: 800;
-      line-height: 0.95;
-      text-transform: uppercase;
+    /* La frase: serifa en cursiva, grande, para que se distinga del resto. */
+    .frase {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, min(6.2vw, 5vh), 2.3rem);
+      line-height: 1.32;
+      text-wrap: balance;
     }
 
-    .pregunta p {
-      margin-top: 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(239, 233, 221, 0.85);
+    /* Al terminar el video el cartel aparece de a poco. */
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .en-final .frase     { animation: aparecer 1.6s ease-out 0.3s both; }
+    .en-final .respuesta { animation: aparecer 1s ease-out 1.5s both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .en-final .frase,
+      .en-final .respuesta { animation: none; }
     }
 
     .respuesta {
@@ -246,7 +252,7 @@
     }
 
     /* Horizontal (celular acostado o computadora):
-       la pregunta arriba a la izquierda y la respuesta abajo a la derecha. */
+       el mensaje arriba a la izquierda y la respuesta abajo a la derecha. */
     @media (orientation: landscape) {
       .final-contenido {
         flex-direction: row;
@@ -254,8 +260,7 @@
         padding: 40px clamp(24px, 5vw, 80px);
       }
 
-      .pregunta { text-align: left; }
-      .pregunta h2 { margin-inline: 0; }
+      .mensaje { max-width: min(46%, 34rem); text-align: left; }
       .respuesta { align-self: flex-end; }
     }
 
@@ -354,11 +359,10 @@
   </p>
 
   <!-- Cartel final: aparece cuando termina el video. -->
-  <section class="final" aria-labelledby="pregunta-titulo">
+  <section class="final" aria-labelledby="frase">
     <div class="final-contenido">
-      <div class="pregunta">
-        <h2 id="pregunta-titulo">MT ¿Renovamos el recuerdo?</h2>
-        <p>Voy del 23 al 27</p>
+      <div class="mensaje">
+        <p class="frase" id="frase">«No pretendo cambiarte la vida, pero qué ganas de que, por un día, la vida nos deje hacer lo que tantas veces nos insinuamos con la mirada.»</p>
       </div>
 
       <!-- Las respuestas llegan a Formspree, que las manda por correo (ver README). -->
@@ -377,7 +381,7 @@
         </label>
 
         <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <input type="hidden" name="_subject" value="Respuesta a ¿Renovamos el recuerdo? (La Locura)">
+        <input type="hidden" name="_subject" value="Nueva respuesta en La Locura">
 
         <div class="acciones">
           <button type="submit">Enviar</button>

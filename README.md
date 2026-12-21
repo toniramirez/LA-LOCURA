@@ -27,7 +27,7 @@ Si falta `video.mp4`, la página muestra un aviso.
   al poner pantalla completa queda fija en horizontal.
 - **Computadora:** el video centrado, sin cartel.
 - **Al terminar el video:** sale de pantalla completa y aparece un cartel final sobre
-  `fondo.jpg`: arriba "MT ¿Renovamos el recuerdo?" y "Voy del 23 al 27", y abajo un recuadro
+  `fondo.jpg`: arriba la frase «No pretendo cambiarte la vida…» y abajo un recuadro
   para contestar con un comentario privado. Antes de eso el cartel no se ve. El recuadro
   tiene un enlace "Ver el video de nuevo".
 - Antes de darle play se ve `fondo.jpg` como portada, porque el video empieza en negro.
@@ -62,7 +62,7 @@ si quieren). El comentario no se publica en la página: lo recibe el servicio
 El formulario está conectado a `https://formspree.io/f/mwlbnavz` (atributo `action`
 del `<form>` en `index.html`). Para leer los comentarios:
 
-- **Correo:** llegan con el asunto "Respuesta a ¿Renovamos el recuerdo? (La Locura)".
+- **Correo:** llegan con el asunto "Nueva respuesta en La Locura".
 - **Panel:** entra a formspree.io, abre el formulario y mira la pestaña *Submissions*.
 
 Si el envío falla, la página muestra "No se pudo enviar" y el motivo que da Formspree
