@@ -3,328 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Locura</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title></title>
   <style>
     :root {
-      color-scheme: dark;
-      --fondo: #0b0b0c;
-      --superficie: #161618;
-      --borde: #2c2c30;
-      --texto: #e8e8ea;
-      --suave: #9a9aa2;
-      --error: #f2b8b5;
-      --ok: #a8d5ba;
+      --tinta: #efe9dd;
     }
 
     * { box-sizing: border-box; margin: 0; }
 
-    [hidden] { display: none !important; }
-
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: clamp(12px, 4vw, 48px);
-      background: var(--fondo);
-      color: var(--texto);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    video {
-      display: block;
-      width: min(100%, calc(85vh * 16 / 9));
-      width: min(100%, calc(85dvh * 16 / 9));
-      aspect-ratio: 16 / 9;
-      height: auto;
+      display: grid;
+      place-items: center;
+      padding: 24px 24px 96px;
       background: #000;
-      border-radius: 12px;
+      color: var(--tinta);
     }
 
-    .aviso-video {
-      max-width: 60ch;
-      text-align: center;
-      color: var(--error);
+    .caja {
+      position: relative;
+      width: min(100%, 560px);
     }
 
-    /* ---------- Aviso para girar la pantalla (celular en vertical) ---------- */
-
-    /* Foto de fondo a pantalla completa, encuadrada en la estructura y los árboles. */
-    .girar {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 24px 24px max(48px, env(safe-area-inset-bottom));
-      background:
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.75)),
-        url("fondo.jpg") 48% center / cover no-repeat,
-        var(--fondo);
-    }
-
-    /* El cartel va abajo, sobre el camino, para no tapar la estructura. */
-    .cartel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      width: min(100%, 300px);
-      padding: 24px 20px;
-      text-align: center;
-      color: #efe9dd;
-      background: rgba(11, 11, 12, 0.55);
-      border: 1px solid rgba(239, 233, 221, 0.25);
-      border-radius: 14px;
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-    }
-
-    .cartel strong {
-      font-size: 1.25rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      line-height: 1.2;
-    }
-
-    .cartel span {
-      margin-top: -8px;
-      font-size: 0.9rem;
-      color: rgba(239, 233, 221, 0.75);
-    }
-
-    .cartel .sin-giro {
-      margin-top: 4px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(239, 233, 221, 0.2);
-      font-size: 0.8rem;
-      line-height: 1.4;
-      color: rgba(239, 233, 221, 0.7);
-    }
-
-    .cartel .ver-vertical {
-      align-self: center;
-      min-height: 44px;
-      padding: 10px 18px;
-      font-size: 0.9rem;
-      color: #efe9dd;
-      background: transparent;
-      border: 1px solid rgba(239, 233, 221, 0.45);
-    }
-
-    .cartel svg {
-      width: 48px;
-      height: 48px;
-      animation: girar 2.4s ease-in-out infinite;
-    }
-
-    @keyframes girar {
-      0%, 20%   { transform: rotate(0deg); }
-      50%, 80%  { transform: rotate(-90deg); }
-      100%      { transform: rotate(0deg); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .cartel svg { animation: none; transform: rotate(-90deg); }
-    }
-
-    .pedir-giro video { display: none; }
-    .pedir-giro .girar { display: flex; }
-
-    /* Celular en horizontal: el video ocupa toda la pantalla. */
-    @media (orientation: landscape) and (pointer: coarse) {
-      body { padding: 0; }
-
-      video {
-        width: min(100%, calc(100vh * 16 / 9));
-        width: min(100%, calc(100dvh * 16 / 9));
-        border-radius: 0;
-      }
-    }
-
-    /* ---------- Cartel final (aparece al terminar el video) ---------- */
-
-    .final {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      overflow-y: auto;
-      color: #efe9dd;
-      background:
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0.12) 62%, rgba(0, 0, 0, 0.7)),
-        url("fondo.jpg") 48% center / cover no-repeat,
-        var(--fondo);
-    }
-
-    .en-final { overflow: hidden; }
-    .en-final .final { display: block; }
-
-    /* Vertical: el mensaje arriba y la respuesta abajo. */
-    .final-contenido {
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      padding: max(48px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
-    }
-
-    .mensaje {
-      max-width: 30rem;
-      text-align: center;
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
-    }
-
-    /* La frase: serifa en cursiva, grande, para que se distinga del resto. */
-    .frase {
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    /* La única cosa visible: una caja apenas marcada. */
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 8em;
+      max-height: 60vh;
+      padding: 18px 20px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       font-style: italic;
-      font-size: clamp(1.3rem, min(6.2vw, 5vh), 2.3rem);
-      line-height: 1.32;
-      text-wrap: balance;
-    }
-
-    /* Al terminar el video el cartel aparece de a poco. */
-    @keyframes aparecer {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: none; }
-    }
-
-    .en-final .frase     { animation: aparecer 1.6s ease-out 0.3s both; }
-    .en-final .respuesta { animation: aparecer 1s ease-out 1.5s both; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .en-final .frase,
-      .en-final .respuesta { animation: none; }
-    }
-
-    .respuesta {
-      width: min(100%, 420px);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 20px;
-      background: rgba(11, 11, 12, 0.6);
-      border: 1px solid rgba(239, 233, 221, 0.25);
-      border-radius: 14px;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-
-    .respuesta h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .respuesta .nota {
-      margin-top: -8px;
-      font-size: 0.85rem;
-      color: rgba(239, 233, 221, 0.7);
-    }
-
-    .acciones {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .respuesta button[type="submit"] {
-      color: var(--fondo);
-      background: #efe9dd;
-    }
-
-    .respuesta .ver-de-nuevo {
-      padding: 10px 0;
-      font-size: 0.9rem;
-      font-weight: 400;
-      color: rgba(239, 233, 221, 0.75);
-      background: transparent;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* Horizontal (celular acostado o computadora):
-       el mensaje arriba a la izquierda y la respuesta abajo a la derecha. */
-    @media (orientation: landscape) {
-      .final-contenido {
-        flex-direction: row;
-        align-items: flex-start;
-        padding: 40px clamp(24px, 5vw, 80px);
-      }
-
-      .mensaje { max-width: min(46%, 34rem); text-align: left; }
-      .respuesta { align-self: flex-end; }
-    }
-
-    /* Pantallas bajas (celular acostado): todo más compacto para que entre. */
-    @media (max-height: 500px) {
-      .final-contenido { padding-top: 20px; padding-bottom: 20px; }
-      .respuesta { padding: 14px; gap: 8px; }
-      .respuesta textarea { min-height: 64px; }
-      .respuesta input { padding: 8px 12px; }
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.9rem;
-    }
-
-    input,
-    textarea {
-      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1.5;
       color: inherit;
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: 8px;
-      padding: 10px 12px;
+      caret-color: var(--tinta);
+      background: transparent;
+      border: 1px solid rgba(239, 233, 221, 0.12);
+      border-radius: 12px;
+      outline: none;
+      resize: none;
+      transition: border-color 0.6s, opacity 0.8s;
     }
 
-    textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
+    textarea:focus { border-color: rgba(239, 233, 221, 0.3); }
+    textarea.desvanecer { opacity: 0; }
+    .error textarea { border-color: rgba(242, 184, 181, 0.6); }
 
-    input:focus-visible,
-    textarea:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--texto);
-      outline-offset: 2px;
+    /* El botón aparece solo cuando hay algo escrito. */
+    button,
+    .listo {
+      position: absolute;
+      right: 4px;
+      bottom: -60px;
+      width: 44px;
+      height: 44px;
     }
 
     button {
-      align-self: flex-start;
-      font: inherit;
-      font-weight: 600;
-      color: var(--fondo);
-      background: var(--texto);
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 20px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      color: var(--tinta);
+      background: transparent;
+      border: 1px solid rgba(239, 233, 221, 0.3);
+      border-radius: 50%;
       cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s;
     }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: progress;
+    .con-texto button {
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    .estado {
-      min-height: 1.5em;
-      font-size: 0.9rem;
+    .enviando button {
+      opacity: 0.4;
+      animation: latido 1.2s ease-in-out infinite;
     }
 
-    .estado.ok { color: var(--ok); }
-    .estado.error { color: var(--error); }
+    button:focus-visible {
+      outline: 1px solid var(--tinta);
+      outline-offset: 3px;
+    }
+
+    button svg,
+    .listo {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    button svg { width: 18px; height: 18px; }
+
+    .listo {
+      padding: 12px;
+      color: var(--tinta);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s;
+    }
+
+    .enviado .listo { opacity: 0.8; }
+
+    @keyframes latido {
+      50% { opacity: 0.15; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .enviando button { animation: none; }
+    }
+
+    /* Texto solo para lectores de pantalla: no se ve. */
+    .solo-lectores {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
     /* Campo trampa contra spam: invisible para las personas. */
     .trampa {
@@ -334,179 +139,59 @@
   </style>
 </head>
 <body>
-  <div class="girar">
-    <div class="cartel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="7" y="2" width="10" height="20" rx="2" />
-        <path d="M11 18h2" />
-      </svg>
-      <strong>Gira la pantalla</strong>
-      <span>para ver el video</span>
-      <p class="sin-giro">¿Tu pantalla no gira? Revisa que no esté activado el bloqueo de rotación.</p>
-      <button type="button" class="ver-vertical">Verlo en vertical</button>
-    </div>
-  </div>
+  <!-- Los comentarios llegan a Formspree, que los manda por correo. -->
+  <form class="caja" action="https://formspree.io/f/mwlbnavz" method="POST" novalidate>
+    <textarea name="comentario" maxlength="2000" aria-label="Comentario" autofocus></textarea>
 
-  <video controls playsinline preload="metadata" poster="fondo.jpg">
-    <source src="video.mp4" type="video/mp4">
-    Tu navegador no puede reproducir este video.
-  </video>
+    <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_subject" value="Nueva respuesta en La Locura">
 
-  <p class="aviso-video" hidden>
-    No se pudo cargar el video. Revisa que el archivo <code>video.mp4</code>
-    esté en la misma carpeta que esta página.
-  </p>
+    <button type="submit" aria-label="Enviar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </button>
+    <svg class="listo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 
-  <!-- Cartel final: aparece cuando termina el video. -->
-  <section class="final" aria-labelledby="frase">
-    <div class="final-contenido">
-      <div class="mensaje">
-        <p class="frase" id="frase">«No pretendo cambiarte la vida, pero qué ganas de que, por un día, la vida nos deje hacer lo que tantas veces nos insinuamos con la mirada.»</p>
-      </div>
-
-      <!-- Las respuestas llegan a Formspree, que las manda por correo (ver README). -->
-      <form class="respuesta" action="https://formspree.io/f/mwlbnavz" method="POST">
-        <h3>Contesta con un comentario</h3>
-        <p class="nota">Solo lo voy a leer yo.</p>
-
-        <label>
-          Tu nombre (opcional)
-          <input type="text" name="nombre" autocomplete="name" maxlength="100">
-        </label>
-
-        <label>
-          Comentario
-          <textarea name="comentario" required maxlength="2000"></textarea>
-        </label>
-
-        <input class="trampa" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <input type="hidden" name="_subject" value="Nueva respuesta en La Locura">
-
-        <div class="acciones">
-          <button type="submit">Enviar</button>
-          <button type="button" class="ver-de-nuevo">Ver el video de nuevo</button>
-        </div>
-        <p class="estado" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
+    <p class="estado solo-lectores" role="status" aria-live="polite"></p>
+  </form>
 
   <script>
-    const video = document.querySelector("video");
-    const formulario = document.querySelector(".respuesta");
-
-    // ---------- Video que no carga ----------
-
-    document.querySelector("source").addEventListener("error", () => {
-      document.querySelector(".aviso-video").hidden = false;
-    });
-
-    // ---------- Pedir girar la pantalla ----------
-    // En celulares y tablets en vertical se oculta el video y se muestra el aviso.
-    // Si el video estaba sonando y giran a vertical, se pausa; al volver a
-    // horizontal sigue solo.
-
-    const vertical = matchMedia("(orientation: portrait) and (pointer: coarse)");
-    let pantallaCompletaIOS = false;
-    let pausadoPorGiro = false;
-    // Si el celular tiene el bloqueo de rotación, la página no puede girarlo:
-    // el botón "Verlo en vertical" deja ver el video igual.
-    let permitirVertical = false;
-
-    function enPantallaCompleta() {
-      return pantallaCompletaIOS ||
-        Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    }
-
-    function actualizarOrientacion() {
-      const pedirGiro = vertical.matches && !permitirVertical && !enPantallaCompleta();
-      document.body.classList.toggle("pedir-giro", pedirGiro);
-
-      if (pedirGiro && !video.paused) {
-        video.pause();
-        pausadoPorGiro = true;
-      } else if (!pedirGiro && pausadoPorGiro) {
-        pausadoPorGiro = false;
-        video.play().catch(() => {});
-      }
-    }
-
-    function alCambiarPantallaCompleta() {
-      // En Android, al poner pantalla completa se fija la pantalla en horizontal.
-      try {
-        if (document.fullscreenElement) {
-          screen.orientation.lock("landscape").catch(() => {});
-        } else {
-          screen.orientation.unlock();
-        }
-      } catch {}
-      actualizarOrientacion();
-    }
-
-    document.querySelector(".ver-vertical").addEventListener("click", () => {
-      permitirVertical = true;
-      actualizarOrientacion();
-      video.play().catch(() => {});
-    });
-
-    vertical.addEventListener("change", actualizarOrientacion);
-    // Por si Safari no avisa el cambio de orientación, también revisamos al
-    // cambiar el tamaño de la ventana.
-    window.addEventListener("resize", actualizarOrientacion);
-    window.addEventListener("orientationchange", actualizarOrientacion);
-    document.addEventListener("fullscreenchange", alCambiarPantallaCompleta);
-    document.addEventListener("webkitfullscreenchange", alCambiarPantallaCompleta);
-    video.addEventListener("webkitbeginfullscreen", () => {
-      pantallaCompletaIOS = true;
-      actualizarOrientacion();
-    });
-    video.addEventListener("webkitendfullscreen", () => {
-      pantallaCompletaIOS = false;
-      actualizarOrientacion();
-    });
-    actualizarOrientacion();
-
-    // ---------- Al terminar el video: cartel final ----------
-
-    video.addEventListener("ended", () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else if (document.webkitFullscreenElement) {
-        document.webkitExitFullscreen();
-      }
-      if (video.webkitDisplayingFullscreen) {
-        video.webkitExitFullscreen();
-      }
-
-      document.body.classList.add("en-final");
-      document.querySelector(".final").scrollTop = 0;
-    });
-
-    document.querySelector(".ver-de-nuevo").addEventListener("click", () => {
-      document.body.classList.remove("en-final");
-      video.currentTime = 0;
-      // En vertical vuelve a aparecer el cartel de girar; si no, arranca el video.
-      if (!document.body.classList.contains("pedir-giro")) {
-        video.play().catch(() => {});
-      }
-    });
-
-    // ---------- Enviar el comentario sin salir de la página ----------
-
+    const formulario = document.querySelector(".caja");
+    const campo = formulario.querySelector("textarea");
+    const boton = formulario.querySelector("button");
     const estado = formulario.querySelector(".estado");
-    const boton = formulario.querySelector('button[type="submit"]');
+    const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
 
-    function mostrar(texto, tipo) {
-      estado.textContent = texto;
-      estado.className = "estado " + tipo;
+    // La caja crece a medida que se escribe.
+    function ajustarAltura() {
+      campo.style.height = "auto";
+      campo.style.height = campo.scrollHeight + 2 + "px";
     }
+
+    function hayTexto() {
+      return campo.value.trim() !== "";
+    }
+
+    campo.addEventListener("input", () => {
+      ajustarAltura();
+      formulario.classList.toggle("con-texto", hayTexto());
+      formulario.classList.remove("error", "enviado");
+    });
+
+    // En la computadora, Cmd/Ctrl + Enter también envía.
+    campo.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && (evento.metaKey || evento.ctrlKey) && hayTexto()) {
+        evento.preventDefault();
+        formulario.requestSubmit();
+      }
+    });
 
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
+      if (!hayTexto()) return;
 
+      formulario.classList.add("enviando");
       boton.disabled = true;
-      mostrar("Enviando…", "");
+      campo.readOnly = true;
 
       try {
         const respuesta = await fetch(formulario.action, {
@@ -519,13 +204,24 @@
           throw new Error("Formspree " + respuesta.status + ": " + JSON.stringify(detalle));
         }
 
+        // El texto se desvanece y queda un ✓ que se va solo.
+        campo.classList.add("desvanecer");
+        await esperar(900);
         formulario.reset();
-        mostrar("¡Listo! Tu respuesta me llegó.", "ok");
+        campo.classList.remove("desvanecer");
+        ajustarAltura();
+        formulario.classList.remove("con-texto");
+        formulario.classList.add("enviado");
+        estado.textContent = "Enviado.";
+        setTimeout(() => formulario.classList.remove("enviado"), 2500);
       } catch (error) {
         console.error(error);
-        mostrar("No se pudo enviar. Intenta de nuevo en un momento.", "error");
+        formulario.classList.add("error");
+        estado.textContent = "No se pudo enviar.";
       } finally {
+        formulario.classList.remove("enviando");
         boton.disabled = false;
+        campo.readOnly = false;
       }
     });
   </script>
